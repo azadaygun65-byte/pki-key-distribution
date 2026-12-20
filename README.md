@@ -4,7 +4,7 @@
 
 **Basitleştirilmiş X.509 sertifikaları, karşılıklı kimlik doğrulama ve hibrit (RSA + AES) anahtar dağıtımı**
 
-[![Testler](https://github.com/azadaygun65-byte/bim437-ca-key-distribution/actions/workflows/tests.yml/badge.svg)](https://github.com/azadaygun65-byte/bim437-ca-key-distribution/actions/workflows/tests.yml)
+[![Testler](https://github.com/azadaygun65-byte/pki-key-distribution/actions/workflows/tests.yml/badge.svg)](https://github.com/azadaygun65-byte/pki-key-distribution/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![GUI](https://img.shields.io/badge/GUI-Tkinter-2E7D32)
 ![Kripto](https://img.shields.io/badge/cryptography-RSA--2048%20%7C%20AES--256--GCM-8A1C2B)
@@ -184,8 +184,8 @@ sequenceDiagram
 
 ```bash
 brew install python@3.11 python-tk@3.11        # yalnızca macOS
-git clone https://github.com/azadaygun65-byte/bim437-ca-key-distribution.git
-cd bim437-ca-key-distribution
+git clone https://github.com/azadaygun65-byte/pki-key-distribution.git
+cd pki-key-distribution
 python3.11 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
