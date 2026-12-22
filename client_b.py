@@ -36,9 +36,13 @@ class ClientBWindow(BaseApp):
         self.listening = False
 
     def on_cert(self):
-        self.core = Responder(self.my_id.get().strip(), self.log, self.update)
+        # Dinleyen thread self.core'u kullanır. Sertifika yenilenirken yeni nesne
+        # oluşturulursa B eski sertifikayla dinlemeye devam ederdi.
+        if self.core is None:
+            self.core = Responder(self.my_id.get().strip(), self.log, self.update)
         self.run_bg(lambda: self.core.obtain_certificate(self.ca_host.get().strip(),
-                                                         int(self.ca_port.get())))
+                                                         int(self.ca_port.get()),
+                                                         self.my_id.get().strip()))
 
     def on_listen(self):
         if not self.core or not self.core.cert:

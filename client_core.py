@@ -70,32 +70,41 @@ class ClientCore:
 
     # ------------------------------------------------ 1. aşama: sertifika
 
-    def obtain_certificate(self, ca_host, ca_port):
-        self.log(f"RSA-2048 anahtar çifti üretiliyor (PU_{self.my_id}, PR_{self.my_id})...")
-        self.private_key = generate_rsa_keypair()
-        self.public_pem = public_key_to_pem(self.private_key.public_key())
-        self.log(f"Kendi PU parmak izim: {fingerprint(self.public_pem, 16)}", "key")
+    def obtain_certificate(self, ca_host, ca_port, my_id=None):
+        """
+        Yeni anahtar çifti üretir ve CA'dan sertifika alır. Sertifika yenilenirken de
+        kullanılır: yeni bilgiler ancak hepsi doğrulandıktan sonra eskilerin yerine
+        geçer, yani CA'ya ulaşılamazsa mevcut sertifika çalışmaya devam eder.
+        """
+        my_id = my_id or self.my_id
+        self.log(f"RSA-2048 anahtar çifti üretiliyor (PU_{my_id}, PR_{my_id})...")
+        private_key = generate_rsa_keypair()
+        public_pem = public_key_to_pem(private_key.public_key())
+        self.log(f"Kendi PU parmak izim: {fingerprint(public_pem, 16)}", "key")
 
         with socket.create_connection((ca_host, ca_port), timeout=15) as s:
-            n = send_msg(s, {"type": "cert_request", "subject_id": self.my_id,
-                             "public_key": self.public_pem})
+            n = send_msg(s, {"type": "cert_request", "subject_id": my_id,
+                             "public_key": public_pem})
             self.log(f"↑ Sertifika isteği → CA ({ca_host}:{ca_port}) · {n} B", "send")
             msg, n = recv_msg(s)
         if msg.get("type") != "certificate":
             raise ProtocolError(f"CA isteği reddetti: {msg.get('reason')}")
         self.log(f"↓ X.509 sertifikası ← CA · {n} B", "recv")
 
-        self.ca_public_key = pem_to_public_key(msg["ca_public_key"])
+        ca_public_key = pem_to_public_key(msg["ca_public_key"])
         self.log(f"PU_auth parmak izi: {fingerprint(msg['ca_public_key'])} "
                  "(CA ekranındakiyle aynı olmalı)", "key")
 
         cert = msg["certificate"]
-        ok, reason = verify_certificate(cert, self.ca_public_key, expected_subject=self.my_id)
+        ok, reason = verify_certificate(cert, ca_public_key, expected_subject=my_id)
         if not ok:
             raise ProtocolError(f"Kendi sertifikam doğrulanamadı: {reason}")
-        if public_key_pem_of(cert) != self.public_pem:
+        if public_key_pem_of(cert) != public_pem:
             raise ProtocolError("Sertifikadaki açık anahtar benim anahtarım değil")
-        self.cert = cert
+
+        self.my_id = my_id
+        self.private_key, self.public_pem = private_key, public_pem
+        self.ca_public_key, self.cert = ca_public_key, cert
         self.log(f"Sertifikam alındı ve doğrulandı · {summary(cert)}", "ok")
         self.update("my_cert", f"seri {cert['serial_number']} ✓")
 

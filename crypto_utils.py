@@ -75,7 +75,7 @@ def rsa_encrypt(public_key, data):
     """
     Açık anahtarla şifreler. RSA tek seferde en fazla 190 byte şifreleyebildiği
     için veri parçalara bölünür, her parça ayrı şifrelenip uç uca eklenir.
-    (M4'te Km + imza ~290 byte olduğu için buna ihtiyaç var.)
+    (M4'te Km + imza JSON olarak 406 byte olduğu için buna ihtiyaç var.)
     """
     step = _oaep_max_chunk(public_key)
     out = b""

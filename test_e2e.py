@@ -119,6 +119,28 @@ def main():
     except InvalidTag:
         print("✅ Değiştirilmiş şifreli veri reddedildi (AES-GCM etiketi geçersiz)")
 
+    # --- CA yeniden başlatıldı: B dinlerken sertifikasını yeniliyor
+    old_cert = b.cert
+    try:
+        b.obtain_certificate("127.0.0.1", 1)      # CA'ya ulaşılamıyor
+        raise AssertionError("Kapalı CA'dan sertifika alındı!")
+    except OSError:
+        assert b.cert is old_cert
+    print("✅ CA'ya ulaşılamayınca B'nin mevcut sertifikası korunuyor")
+
+    new_ca = CertificateAuthority(make_logger("CA2", verbose=False), noop)
+    new_ca.start(CA_PORT + 2)
+    b.obtain_certificate("127.0.0.1", CA_PORT + 2)
+    a2 = Initiator("A", make_logger("A2", verbose=False), noop)
+    a2.obtain_certificate("127.0.0.1", CA_PORT + 2)
+    a2.connect("127.0.0.1", B_PORT)
+    a2.exchange_certificates()
+    a2.derive_master_key()
+    a2.derive_session_key()
+    a2.send_secure_message("Yeni CA ile merhaba!")
+    a2.close()
+    print("✅ B, dinlemeyi durdurmadan yeni CA'nın sertifikasına geçiyor")
+
     print("\nTüm testler geçti.")
 
 
