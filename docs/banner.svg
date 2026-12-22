@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-label="PKI Key Distribution: CA, İstemci A ve İstemci B arasında sertifika ve anahtar dağıtımı">
+  <rect width="1280" height="400" rx="16" fill="#10202b"/>
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="72" y="164" font-size="60" font-weight="700" fill="#ffffff">PKI Key</text>
+    <text x="72" y="232" font-size="60" font-weight="700" fill="#ffffff">Distribution</text>
+    <text x="72" y="284" font-size="22" fill="#b4c5cf">Sertifika tabanlı kimlik doğrulama</text>
+    <text x="72" y="314" font-size="22" fill="#b4c5cf">ve güvenli anahtar dağıtımı</text>
+
+    <g fill="none" stroke="#7f96a3" stroke-width="2" stroke-dasharray="6 6">
+      <path d="M868 142 L772 246"/>
+      <path d="M972 142 L1068 246"/>
+    </g>
+    <path d="M826 288 H1014" stroke="#f2c14e" stroke-width="4"/>
+    <text x="920" y="272" font-size="18" font-weight="600" fill="#f2c14e" text-anchor="middle">Km → Ks</text>
+    <text x="920" y="318" font-size="16" fill="#b4c5cf" text-anchor="middle">AES-256-GCM</text>
+    <text x="802" y="188" font-size="16" fill="#b4c5cf" text-anchor="end">X.509</text>
+    <text x="1038" y="188" font-size="16" fill="#b4c5cf">X.509</text>
+
+    <g text-anchor="middle" fill="#ffffff">
+      <rect x="826" y="62" width="188" height="80" rx="10" fill="#8a1c2b"/>
+      <text x="920" y="98" font-size="24" font-weight="700">CA</text>
+      <text x="920" y="122" font-size="15">Sertifika Yetkilisi</text>
+      <rect x="658" y="248" width="168" height="80" rx="10" fill="#0f6b4f"/>
+      <text x="742" y="284" font-size="24" font-weight="700">İstemci A</text>
+      <text x="742" y="308" font-size="15">Initiator</text>
+      <rect x="1014" y="248" width="168" height="80" rx="10" fill="#1d5c8a"/>
+      <text x="1098" y="284" font-size="24" font-weight="700">İstemci B</text>
+      <text x="1098" y="308" font-size="15">Responder</text>
+    </g>
+  </g>
+</svg>

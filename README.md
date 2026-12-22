@@ -1,84 +1,52 @@
-<div align="center">
+<p align="center">
+  <img src="docs/banner.svg" alt="PKI Key Distribution: sertifika tabanlı kimlik doğrulama ve güvenli anahtar dağıtımı" width="100%">
+</p>
 
-# 🔐 CA Tabanlı Sertifika ve Anahtar Dağıtım Sistemi
+<p align="center">
+  <a href="https://github.com/azadaygun65-byte/pki-key-distribution/actions/workflows/tests.yml"><img src="https://github.com/azadaygun65-byte/pki-key-distribution/actions/workflows/tests.yml/badge.svg" alt="Testler"></a>
+  <img src="https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white" alt="Python 3.11">
+  <img src="https://img.shields.io/badge/RSA--2048-AES--256--GCM-8a1c2b" alt="RSA-2048 ve AES-256-GCM">
+  <img src="https://img.shields.io/badge/GUI-Tkinter-0f6b4f" alt="Tkinter">
+</p>
 
-**Basitleştirilmiş X.509 sertifikaları, karşılıklı kimlik doğrulama ve hibrit (RSA + AES) anahtar dağıtımı**
+<p align="center">
+  <a href="#ekran-görüntüleri">Ekran görüntüleri</a> ·
+  <a href="#nasıl-çalışır">Nasıl çalışır</a> ·
+  <a href="#kurulum">Kurulum</a> ·
+  <a href="#güvenlik">Güvenlik</a> ·
+  <a href="#testler">Testler</a>
+</p>
 
-[![Testler](https://github.com/azadaygun65-byte/pki-key-distribution/actions/workflows/tests.yml/badge.svg)](https://github.com/azadaygun65-byte/pki-key-distribution/actions/workflows/tests.yml)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
-![GUI](https://img.shields.io/badge/GUI-Tkinter-2E7D32)
-![Kripto](https://img.shields.io/badge/cryptography-RSA--2048%20%7C%20AES--256--GCM-8A1C2B)
-![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-555)
+İki istemcinin, güvenilen bir sertifika yetkilisi (CA) üzerinden birbirini doğrulayıp ortak bir oturum anahtarında buluşmasını sağlayan masaüstü uygulaması. CA, İstemci A ve İstemci B ayrı programlardır, TCP üzerinden haberleşir ve farklı bilgisayarlarda çalışabilir.
 
-*İstanbul Sabahattin Zaim Üniversitesi · BIM 437 Bilgisayar ve Ağ Güvenliği · Dönem Projesi*
+- **Sertifikalar:** CA, istemcilerin açık anahtarlarını basitleştirilmiş X.509 sertifikalarıyla imzalar.
+- **Karşılıklı doğrulama:** Taraflar, sertifikadaki anahtarın gerçek sahibi olduklarını nonce'larla kanıtlar.
+- **Anahtar dağıtımı:** Önce RSA ile ana anahtar (Km), ardından Km ile oturum anahtarı (Ks) paylaşılır.
+- **Şifreli mesajlaşma:** Mesajlar Ks ile, AES-256-GCM kullanılarak gönderilir.
 
-</div>
+## Ekran görüntüleri
 
----
-
-## 📖 Proje Hakkında
-
-Üç bağımsız programdan oluşan, TCP soketleri üzerinden haberleşen bir açık anahtar altyapısı (PKI) uygulaması:
-
-| Varlık | Rol |
-|---|---|
-| 🏛️ **Sertifika Yetkilisi (CA)** | İstemcilerin açık anahtarlarını imzalayarak X.509 sertifikası verir |
-| 🟢 **İstemci A (Initiator)** | Sertifika alır, B ile sertifika değiş tokuş eder, master key ve session key protokollerini başlatır |
-| 🔵 **İstemci B (Responder)** | Sertifika alır, A'yı doğrular ve protokollere cevap verir |
-
-Sonuçta iki istemci, **hiçbir anahtarı ağda açık hâlde göndermeden** aynı simetrik **master key (Km)** ve **session key (Ks)** değerine ulaşır ve Ks ile şifreli haberleşir. Her program kendi grafik arayüzüne sahiptir ve ayrı bilgisayarlarda çalışacak şekilde tasarlanmıştır.
-
----
-
-## 📸 Ekran Görüntüleri
+<p align="center">
+  <img src="docs/screenshots/client_a.jpg" alt="İstemci A: protokolün bütün adımları tamamlanmış" width="760"><br>
+  <sub><b>İstemci A.</b> Sertifika değişiminden şifreli mesajın teslim onayına kadar bütün adımlar.</sub>
+</p>
 
 <table>
   <tr>
-    <td align="center"><b>Sertifika Yetkilisi (CA)</b></td>
-    <td align="center"><b>İstemci A · Initiator</b></td>
+    <td width="50%"><img src="docs/screenshots/ca.jpg" alt="CA: verilen sertifikalar"></td>
+    <td width="50%"><img src="docs/screenshots/client_b.jpg" alt="İstemci B: sahte sertifika reddediliyor"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/ca.jpg" alt="CA penceresi"></td>
-    <td><img src="docs/screenshots/client_a.jpg" alt="İstemci A penceresi"></td>
-  </tr>
-  <tr>
-    <td>İki istemciye sertifika verildi: seri numaraları, geçerlilik süreleri ve imzalanan verinin SHA-256 özeti görünüyor.</td>
-    <td>Beş adımın tamamı: sertifika değişimi, M1–M4 ile Km, S1–S3 ile Ks ve Ks ile şifreli mesajın teslim onayı.</td>
+    <td valign="top"><b>Sertifika yetkilisi.</b> İki istemciye verilen sertifikalar ve seri numaraları.</td>
+    <td valign="top"><b>İstemci B.</b> Mesajı çözüyor, sonra sahte sertifikayla gelen bağlantıyı reddediyor (kırmızı satır).</td>
   </tr>
 </table>
 
-<p align="center">
-  <b>İstemci B · Responder</b><br>
-  <img src="docs/screenshots/client_b.jpg" alt="İstemci B penceresi" width="640"><br>
-  <sub>B, A ile güvenli oturumu kuruyor ve şifreli mesajı çözüyor. Hemen ardından <b>sahte bir CA tarafından imzalanmış sertifikayla</b> gelen bağlantıyı (kırmızı satır) reddediyor.</sub>
-</p>
+## Nasıl çalışır
 
-> Km ve Ks değerlerinin SHA-256 özetleri her iki istemcinin "Durum" panelinde görünür. Anahtarların kendisi hiçbir zaman ekrana yazılmaz.
+### 1. Sertifika alma ve değişimi
 
----
-
-## 🏗️ Mimari
-
-```mermaid
-flowchart LR
-    CA["🏛️ CA<br/>TCP :9000<br/>PU_auth / PR_auth"]
-    A["🟢 İstemci A<br/>Initiator<br/>PU_a / PR_a"]
-    B["🔵 İstemci B<br/>Responder · TCP :9001<br/>PU_b / PR_b"]
-
-    A -- "sertifika isteği (ID_A, PU_a)" --> CA
-    CA -- "C_A = imza(PR_auth, ...)" --> A
-    B -- "sertifika isteği (ID_B, PU_b)" --> CA
-    CA -- "C_B" --> B
-    A <== "C_A ⇄ C_B · Km · Ks · şifreli veri" ==> B
-```
-
-Protokol mantığı (`*_core.py`) arayüzden (`ca.py`, `client_*.py`) tamamen ayrıdır. Bu sayede tüm protokol GUI olmadan da test edilebilir.
-
----
-
-## 🔄 Protokol
-
-### 1️⃣ Sertifika alma ve değişimi
+Her istemci açık anahtarını CA'ya imzalatır. Karşı taraftan gelen sertifika, CA'nın açık anahtarıyla doğrulanmadan kullanılmaz.
 
 ```mermaid
 sequenceDiagram
@@ -86,65 +54,56 @@ sequenceDiagram
     participant CA as CA
     participant B as İstemci B
     A->>CA: ID_A, PU_a
-    CA-->>A: C_A = E(PR_auth, [T1 ‖ ID_A ‖ PU_a])
+    CA-->>A: Sertifika C_A
     B->>CA: ID_B, PU_b
-    CA-->>B: C_B = E(PR_auth, [T2 ‖ ID_B ‖ PU_b])
-    A->>B: (1) C_A
-    Note right of B: PU_auth ile imza,<br/>tarih ve kimlik kontrolü
-    B->>A: (2) C_B
-    Note left of A: PU_auth ile doğrulama
+    CA-->>B: Sertifika C_B
+    A->>B: C_A
+    B->>A: C_B
 ```
 
-**İmzalama:** CA, sertifika gövdesinin (TBS) SHA-256 özetini alır ve kendi özel anahtarıyla imzalar.
-**Doğrulama:** alıcı, imzayı CA'nın açık anahtarıyla kontrol eder. Sertifikada tek bir bit değişse imza geçersiz olur.
+### 2. Ana anahtar (Km)
 
-### 2️⃣ Master key (Km) – karşılıklı kimlik doğrulamalı açık anahtar dağıtımı
+N1 ve N2'nin doğru dönmesi, iki tarafın da kendi özel anahtarına sahip olduğunu kanıtlar. Km, A tarafından imzalanır ve yalnızca B'nin açabileceği şekilde şifrelenir.
 
 ```mermaid
 sequenceDiagram
     participant A as İstemci A
     participant B as İstemci B
-    A->>B: M1 · E(PU_b, [N1 ‖ ID_A])
-    B->>A: M2 · E(PU_a, [N1 ‖ N2])
-    Note left of A: N1 doğru döndü → karşıdaki gerçekten B
-    A->>B: M3 · E(PU_b, N2)
-    Note right of B: N2 doğru döndü → karşıdaki gerçekten A
-    A->>B: M4 · E(PU_b, E(PR_a, Km))
-    Note right of B: Dış katman PR_b ile açılır,<br/>Km'nin imzası PU_a ile doğrulanır
+    A->>B: M1: E(PU_b, [N1 ‖ ID_A])
+    B->>A: M2: E(PU_a, [N1 ‖ N2])
+    A->>B: M3: E(PU_b, N2)
+    A->>B: M4: E(PU_b, E(PR_a, Km))
 ```
 
-### 3️⃣ Session key (Ks) – Km ile anahtar dağıtımı
+### 3. Oturum anahtarı (Ks)
+
+B yeni bir Ks üretip Km ile şifreler. A'nın `f(N2)` yanıtı, iki tarafın da aynı Ks'ye sahip olduğunu gösterir. Burada `f(N) = N + 1`.
 
 ```mermaid
 sequenceDiagram
     participant A as İstemci A
     participant B as İstemci B
-    A->>B: S1 · ID_A ‖ N1
-    B->>A: S2 · E(Km, [Ks ‖ ID_A ‖ ID_B ‖ f(N1) ‖ N2])
-    Note left of A: Kimlikler ve f(N1) = N1 + 1 kontrol edilir
-    A->>B: S3 · E(Ks, f(N2))
-    Note right of B: f(N2) doğru → A da aynı Ks'ye sahip
-    A->>B: E(Ks, mesaj)
-    B-->>A: E(Ks, teslim onayı)
+    A->>B: S1: ID_A ‖ N1
+    B->>A: S2: E(Km, [Ks ‖ ID_A ‖ ID_B ‖ f(N1) ‖ N2])
+    A->>B: S3: E(Ks, f(N2))
 ```
 
----
+<details>
+<summary><b>Notasyon</b></summary>
 
-## 🔑 Kriptografik Tasarım Kararları
+| Simge | Anlamı |
+|---|---|
+| `PU_x`, `PR_x` | x'in açık ve özel anahtarı |
+| `E(PU_x, m)` | m'nin x'in açık anahtarıyla şifrelenmesi |
+| `E(PR_x, m)` | m'nin x tarafından imzalanması |
+| `E(K, m)` | m'nin simetrik K anahtarıyla şifrelenmesi |
+| `N1`, `N2` | Tek kullanımlık rastgele sayılar (nonce) |
+| `‖` | Birleştirme |
 
-| Bileşen | Seçim | Gerekçe |
-|---|---|---|
-| Açık anahtar sistemi (CA ve istemciler) | **RSA-2048** | Yaygın, hem imza hem şifreleme destekliyor |
-| İmza · `E(PR, x)` | **RSA-PSS + SHA-256** | Olasılıksal dolgu, PKCS#1 v1.5'ten daha güvenli |
-| Açık anahtarla şifreleme · `E(PU, x)` | **RSA-OAEP + SHA-256** | Seçilmiş şifreli metin saldırılarına dayanıklı |
-| Simetrik şifreleme · `E(Km, x)`, `E(Ks, x)` | **AES-256-GCM** | Gizlilik ve bütünlük aynı anda (AEAD) |
-| Nonce | 64 bit, `secrets` modülü | Kriptografik olarak güvenli rastgelelik |
-| `f(N)` | `N + 1` | Yansıtma (reflection) saldırısını önler |
-| Sertifika seri numarası | 64 bit rastgele | Tahmin edilemez seri numarası |
+</details>
 
-**M4 için not:** `E(PR_a, Km)` adımı Km ve A'nın Km üzerindeki imzası olarak gerçeklenmiştir (~290 bayt). RSA-OAEP tek blokta en fazla 190 bayt şifreleyebildiği için bu veri `E(PU_b, ·)` adımında 190 baytlık bloklara bölünerek şifrelenir.
-
-### Sertifika yapısı (basitleştirilmiş X.509)
+<details>
+<summary><b>Örnek sertifika</b></summary>
 
 ```json
 {
@@ -152,118 +111,101 @@ sequenceDiagram
   "serial_number": "C904A632C48057D8",
   "signature_algorithm": "RSA-PSS with SHA-256",
   "issuer": "BIM437-CA",
-  "validity": { "not_before": "2026-12-20T18:54:21Z", "not_after": "2027-12-20T18:54:21Z" },
+  "validity": {
+    "not_before": "2026-12-20T18:54:21Z",
+    "not_after": "2027-12-20T18:54:21Z"
+  },
   "subject_id": "A",
-  "subject_public_key_info": { "algorithm": "RSA-2048", "public_key": "-----BEGIN PUBLIC KEY-----..." },
-  "ca_signature": "base64(RSA-PSS(PR_auth, SHA-256(TBS)))"
+  "subject_public_key_info": {
+    "algorithm": "RSA-2048",
+    "public_key": "-----BEGIN PUBLIC KEY-----..."
+  },
+  "ca_signature": "..."
 }
 ```
 
----
+</details>
 
-## 🛡️ Güvenlik Analizi
+## Kurulum
 
-| Saldırı | Nasıl engelleniyor | Doğrulama |
-|---|---|---|
-| **Ortadaki adam (MITM):** sertifikadaki açık anahtarı değiştirmek | Sertifikadaki herhangi bir değişiklik CA imzasını geçersiz kılar | ✅ Otomatik test |
-| **Sahte CA** | Sertifika yalnızca güvenilen `PU_auth` ile doğrulanır | ✅ Otomatik test |
-| **Sahte sertifikayla bağlanan istemci** | B, CA imzası geçersiz sertifikayı reddedip bağlantıyı kapatır | ✅ Otomatik test |
-| **Protokol sırasını atlamak** | B bir durum makinesi işletir, beklenmeyen mesajı reddeder | ✅ Otomatik test |
-| **Süresi dolmuş sertifika** | `not_before` / `not_after` kontrolü | ✅ Otomatik test |
-| **Şifreli verinin değiştirilmesi** | AES-GCM doğrulama etiketi bozulur ve çözme başarısız olur | ✅ Otomatik test |
-| **Başkasının kimliğine bürünme** | M1/M2/M3'teki nonce'lar yalnızca ilgili özel anahtarın sahibi tarafından çözülebilir | 🧩 Tasarım gereği |
-| **Replay (tekrar oynatma)** | Her oturumda yeni N1/N2. Eski mesajlar nonce kontrolünden geçemez | 🧩 Tasarım gereği |
-| **Yansıtma (reflection)** | Nonce'lar aynen değil `f(N) = N + 1` olarak geri gönderilir | 🧩 Tasarım gereği |
-| **Km'nin kaynağının taklidi** | Km, A'nın özel anahtarıyla imzalıdır, B bunu `PU_a` ile doğrular | 🧩 Tasarım gereği |
-
----
-
-## 🚀 Kurulum
-
-> **macOS notu:** macOS ile gelen Python'un Tk 8.5 sürümü Tkinter pencerelerini boş çiziyor. Homebrew veya [python.org](https://www.python.org/downloads/) Python'u (Tk 8.6) kullanın.
+Python 3.11 ve Tk 8.6 gerekir. macOS'ta sistemle gelen Python yerine Homebrew sürümünü kullanın; sistemdeki Tk 8.5 pencereleri boş gösterebiliyor.
 
 ```bash
-brew install python@3.11 python-tk@3.11        # yalnızca macOS
+brew install python@3.11 python-tk@3.11   # yalnızca macOS
+
 git clone https://github.com/azadaygun65-byte/pki-key-distribution.git
 cd pki-key-distribution
 python3.11 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-## ▶️ Çalıştırma
+### Çalıştırma
 
-Üç programı ayrı terminallerde, **bu sırayla** başlatın:
+Programları ayrı terminallerde, bu sırayla açın:
 
-```bash
-.venv/bin/python ca.py          # 1. "CA'yı başlat"
-.venv/bin/python client_b.py    # 2. "Sertifika al" → "A'yı dinle"
-.venv/bin/python client_a.py    # 3. 1'den 5'e kadar butonlar ya da "Hepsini sırayla çalıştır"
-```
+| Sıra | Komut | Pencerede |
+|:---:|---|---|
+| 1 | `.venv/bin/python ca.py` | **CA'yı başlat** |
+| 2 | `.venv/bin/python client_b.py` | **Sertifika al**, ardından **A'yı dinle** |
+| 3 | `.venv/bin/python client_a.py` | **Hepsini sırayla çalıştır** |
 
-### Birden fazla bilgisayarda
+<details>
+<summary><b>Farklı bilgisayarlarda çalıştırma</b></summary>
 
-| Bilgisayar | Program | Ayar |
+Bilgisayarlar aynı ağda olmalıdır. Her bilgisayarın IP adresi kendi penceresinde görünür.
+
+| Program | Girilecek adresler | Dinlediği port |
 |---|---|---|
-| 1 | `ca.py` | port 9000 |
-| 2 | `client_a.py` | CA IP = 1. bilgisayar, B IP = 3. bilgisayar |
-| 3 | `client_b.py` | CA IP = 1. bilgisayar, port 9001 |
+| CA | Yok | 9000 |
+| İstemci B | CA'nın IP adresi | 9001 |
+| İstemci A | CA'nın ve B'nin IP adresleri | Yok |
 
-Her pencerede "Bu bilgisayarın IP'si" satırı görünür. Bilgisayarlar aynı ağda olmalı. Kampüs Wi-Fi'ı cihazlar arası trafiği engelliyorsa mobil hotspot kullanın.
+Bağlantı kurulamazsa güvenlik duvarında Python'a izin verin. Bazı kampüs ağları cihazlar arası trafiği engeller; bu durumda mobil erişim noktası kullanılabilir.
 
----
+</details>
 
-## 🧪 Testler
+## Güvenlik
 
-Protokolün tamamı ve saldırı senaryoları GUI olmadan test edilir. Testler her push'ta GitHub Actions'ta otomatik çalışır.
+| Amaç | Yöntem |
+|---|---|
+| İmza | RSA-2048, PSS, SHA-256 |
+| Anahtar şifreleme | RSA-2048, OAEP, SHA-256 |
+| Mesaj şifreleme | AES-256-GCM |
+| Nonce | 64 bit, `secrets` modülü |
+
+| Tehdit | Önlem | Otomatik test |
+|---|---|:---:|
+| Değiştirilmiş sertifika | CA imzası geçersiz olur | ✓ |
+| Sahte CA | Yalnızca bilinen CA anahtarı kabul edilir | ✓ |
+| Süresi dolmuş sertifika | Geçerlilik tarihleri kontrol edilir | ✓ |
+| Atlanan protokol adımı | B beklemediği mesajı reddeder | ✓ |
+| Değiştirilmiş şifreli mesaj | AES-GCM etiketi doğrulanmaz | ✓ |
+| Eski mesajın tekrar gönderilmesi | Her çalıştırmada yeni nonce kullanılır | – |
+| Km'nin başkası tarafından üretilmesi | B, Km üzerindeki A imzasını doğrular | – |
+
+**Sınırlar.** Proje eğitim amaçlıdır. CA'nın açık anahtarı istemcilere ağ üzerinden gönderilir; bu yüzden istemci günlüğündeki parmak izi CA ekranındakiyle elle karşılaştırılmalıdır. CA ayrıca sertifika isteyen kişinin kimliğini doğrulamaz. Gerçek sistemlerde TLS 1.3 gibi standart protokoller kullanılmalıdır.
+
+## Testler
 
 ```bash
 .venv/bin/python test_e2e.py
 ```
 
+Test, üç rolü arayüz olmadan çalıştırır; normal akışı ve yukarıda işaretli saldırıları dener. Her push'ta GitHub Actions üzerinde de çalışır.
+
+## Proje yapısı
+
 ```text
-✅ Normal akış: Km ve Ks iki tarafta da aynı
-✅ Aynı Km ile yeni Ks üretilebiliyor
-✅ Değiştirilmiş sertifika reddedildi
-✅ Sahte CA sertifikası reddedildi
-✅ B, sahte sertifikalı bağlantıyı reddetti
-✅ Sertifika değişimi atlanınca B reddetti
-✅ Süresi dolmuş sertifika reddedildi
-✅ Değiştirilmiş şifreli veri reddedildi (AES-GCM etiketi geçersiz)
-Tüm testler geçti.
+ca.py, client_a.py, client_b.py   Uygulama pencereleri
+ca_core.py                        Sertifika verme
+client_core.py                    A ve B'nin protokol adımları
+certificate.py                    Sertifika oluşturma ve doğrulama
+crypto_utils.py                   RSA, AES-GCM ve nonce işlemleri
+net.py                            TCP mesajlaşması
+gui_base.py                       Ortak arayüz bileşenleri
+test_e2e.py                       Uçtan uca testler
 ```
 
 ---
 
-## 📁 Proje Yapısı
-
-```
-.
-├── ca.py               # CA arayüzü
-├── client_a.py         # İstemci A arayüzü (Initiator)
-├── client_b.py         # İstemci B arayüzü (Responder)
-├── ca_core.py          # CA mantığı: sertifika oluşturma ve imzalama
-├── client_core.py      # Protokoller: Initiator ve Responder (durum makinesi)
-├── certificate.py      # Basitleştirilmiş X.509: oluşturma, imzalama, doğrulama
-├── crypto_utils.py     # RSA-PSS, RSA-OAEP, AES-GCM, nonce, f(N)
-├── net.py              # Uzunluk önekli JSON mesajlaşma (TCP)
-├── gui_base.py         # Ortak Tkinter iskeleti ve thread-güvenli günlük
-├── test_e2e.py         # Uçtan uca ve saldırı testleri
-└── docs/screenshots/   # Ekran görüntüleri
-```
-
----
-
-## 📝 Notlar
-
-- Ödev metnindeki 2. diyagramın 4. mesajında `Ks` yazmaktadır (diyagram Stallings'in kitabından alınmıştır). Bu projenin bağlamında o adımın ürettiği anahtar **Km**'dir.
-- Gerçek bir PKI'da `PU_auth` istemcilere önceden yüklenir (tarayıcılardaki kök sertifikalar gibi). Bu projede sertifikayla birlikte gönderilir ve parmak izi CA ekranında ve istemci günlüklerinde gösterilir, böylece elle karşılaştırılabilir.
-- Proje eğitim amaçlıdır. Üretim ortamı için TLS 1.3 gibi standart protokoller tercih edilmelidir.
-
----
-
-<div align="center">
-
-**Azad Aygün**
-Bilgisayar Mühendisliği · İstanbul Sabahattin Zaim Üniversitesi
-
-</div>
+**Azad Aygün** · İstanbul Sabahattin Zaim Üniversitesi, Bilgisayar ve Ağ Güvenliği dersi dönem projesi
